@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPX Tune — VPX 10.9 VR Performance Config Compare &amp; Share</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Hero Section (Undertone-inspired midnight navy + vertical light matrix + glowing horizon) -->
+  <header class="hero" id="top">
+    <canvas class="hero-matrix" id="heroMatrix" aria-hidden="true"></canvas>
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <!-- Floating Frosted Glass Pill Navbar -->
+    <nav class="navbar" aria-label="Primary">
+      <a class="nav-brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <rect x="2" y="9" width="2.4" height="6" rx="1.2" fill="currentColor" opacity="0.65" />
+            <rect x="6.5" y="5" width="2.4" height="14" rx="1.2" fill="currentColor" />
+            <rect x="11" y="2.5" width="2.4" height="19" rx="1.2" fill="currentColor" />
+            <rect x="15.5" y="6.5" width="2.4" height="11" rx="1.2" fill="currentColor" />
+            <rect x="20" y="9.5" width="2.4" height="5" rx="1.2" fill="currentColor" opacity="0.65" />
+          </svg>
+        </span>
+        <span class="brand-text">vpxtune</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#compare">Compare</a>
+        <a href="#vd-geforce">VD &amp; GeForce</a>
+        <a href="#pinone">PinOne</a>
+        <a href="#profiles">Profiles</a>
+        <a href="#how-it-works">How It Works</a>
+      </div>
+
+      <div class="nav-actions">
+        <a href="#compare" class="nav-link-muted">Drop INI</a>
+        <button type="button" class="btn btn-white btn-sm" id="navShareBtn">Share Config</button>
+      </div>
+    </nav>
+
+    <!-- Hero Center Content -->
+    <div class="hero-content">
+      <div class="hero-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>VPX 10.9 · VR Performance · 100% Local</span>
+      </div>
+
+      <h1 class="hero-title">
+        Every frame, <span class="serif-italic">dialed</span> in.
+      </h1>
+
+      <p class="hero-subtitle">
+        Drop your VPX 10.9 INI to compare performance settings side-by-side, inspect
+        Virtual Desktop &amp; GeForce overrides, and share your setup with one link.
+        Nothing leaves your browser.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#compare" class="btn btn-white btn-lg">Drop Your INI</a>
+        <button type="button" class="btn btn-glass btn-lg" id="heroShareBtn">Share Your Setup</button>
+      </div>
+    </div>
+
+    <!-- Horizon Line Anchor Badge -->
+    <div class="horizon-anchor" aria-hidden="true">
+      <div class="anchor-card">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <rect x="2" y="9" width="2.5" height="6" rx="1.25" fill="#d8e6ff" opacity="0.6" />
+          <rect x="6.5" y="5" width="2.5" height="14" rx="1.25" fill="#ffffff" />
+          <rect x="11" y="2.5" width="2.5" height="19" rx="1.25" fill="#7cb3ff" />
+          <rect x="15.5" y="6.5" width="2.5" height="11" rx="1.25" fill="#ffffff" />
+          <rect x="20" y="9.5" width="2.5" height="5" rx="1.25" fill="#d8e6ff" opacity="0.6" />
+        </svg>
+      </div>
+    </div>
+    <div class="horizon-meta">
+      <span>Parsed locally in your browser</span>
+      <span>0 personal keys uploaded</span>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Shared Profile Notification Banner -->
+    <div class="container">
+      <div class="shared-banner hidden" id="sharedBanner">
+        <div>
+          <strong>Viewing a shared link profile:</strong>
+          <span id="sharedBannerName"></span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="resetToDefaultBtn">Back to Default Profile</button>
+      </div>
+    </div>
+
+    <!-- Profile Directory & Hardware Strip -->
+    <section class="section" id="profiles">
+      <div class="container">
+        <div class="profile-bar">
+          <div class="profile-bar-left">
+            <label for="profileSelect" class="field-label-inline">Reference Profile</label>
+            <select id="profileSelect" class="profile-select" aria-label="Select reference profile"></select>
+          </div>
+          <div class="profile-bar-right">
+            <button type="button" class="btn btn-outline btn-sm" id="copyActiveLinkBtn">Copy Profile Link</button>
+            <button type="button" class="btn btn-dark btn-sm" id="barShareBtn">Share Your Config</button>
+          </div>
+        </div>
+
+        <div class="card hardware-card">
+          <div class="hardware-header">
+            <div>
+              <div class="badge-row">
+                <span class="pill pill-mode" id="profileMode">VR</span>
+                <span class="pill pill-fps" id="profileFps">120 FPS Target</span>
+                <span class="pill pill-vpx" id="profileVpxVersion">VPX 10.9</span>
+              </div>
+              <h2 class="hardware-title" id="profileName">Loading profile…</h2>
+              <p class="hardware-notes" id="profileNotes"></p>
+            </div>
+            <div class="hardware-author">
+              <span class="meta-label">Shared by</span>
+              <span class="meta-value" id="profileAuthor">—</span>
+              <span class="meta-date" id="profileUpdated"></span>
+            </div>
+          </div>
+
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span class="spec-label">Graphics Card</span>
+              <span class="spec-value" id="specGpu">—</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Processor</span>
+              <span class="spec-value" id="specCpu">—</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Memory</span>
+              <span class="spec-value" id="specRam">—</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">VR Headset</span>
+              <span class="spec-value" id="specHeadset">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INI Drop & Comparison Section -->
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">VPX 10.9 Performance Compare</h2>
+            <p class="section-subtitle">
+              Drop any <code>.ini</code> file (<code>VrTableManager-VR.play.ini</code>,
+              <code>VrTableManager-VR.ini</code>, or <code>VPinballX.ini</code>).
+              Only performance &amp; visual keys are read.
+            </p>
+          </div>
+          <div class="section-actions">
+            <button type="button" class="btn btn-primary btn-sm hidden" id="downloadMergedBtn">
+              Download Merged INI
+            </button>
+          </div>
+        </div>
+
+        <!-- Drop Zone -->
+        <input type="file" id="iniFileInput" accept=".ini,.txt" hidden />
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop your VPX INI file here or click to browse">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4" />
+              <path d="m7 9 5-5 5 5" />
+              <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+            </svg>
+          </div>
+          <div class="dropzone-copy">
+            <p class="dropzone-title">Drop your VPX 10.9 <code>.ini</code> file here, or <span class="link-accent">browse</span></p>
+            <p class="dropzone-sub">
+              Parsed 100% locally in your browser. Personal paths, recent tables, room offsets, and controller mappings are ignored.
+            </p>
+          </div>
+        </div>
+
+        <!-- Active User File Status & Summary Pills -->
+        <div class="compare-summary hidden" id="compareSummary">
+          <div class="file-chip">
+            <span class="file-chip-name" id="userFileName"></span>
+            <span class="pill pill-subtle" id="userFileType"></span>
+            <button type="button" class="icon-clear-btn" id="clearUserIniBtn" title="Remove file" aria-label="Remove loaded INI file">×</button>
+          </div>
+          <div class="stat-pills">
+            <span class="stat-pill stat-match"><strong id="statMatch">0</strong> Matching</span>
+            <span class="stat-pill stat-diff"><strong id="statDiff">0</strong> Differences</span>
+            <span class="stat-pill stat-high"><strong id="statHighDiff">0</strong> High-Impact Diffs</span>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="toolbar">
+          <div class="segmented" role="tablist" aria-label="Filter settings">
+            <button type="button" class="seg-btn active" data-filter="all">All Settings</button>
+            <button type="button" class="seg-btn" data-filter="diff">Differences Only</button>
+            <button type="button" class="seg-btn" data-filter="high">High Impact</button>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="searchInput" class="search-input" placeholder="Search setting name or key…" aria-label="Search settings" />
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table class="compare-table" id="compareTable">
+              <thead>
+                <tr>
+                  <th class="col-setting">Setting</th>
+                  <th class="col-impact">Impact</th>
+                  <th class="col-ref" id="refColHeader">Reference</th>
+                  <th class="col-user">Your INI</th>
+                  <th class="col-status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+          <div class="table-empty hidden" id="tableEmpty">
+            No settings match your current filter.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Virtual Desktop & GeForce Section -->
+    <section class="section" id="vd-geforce">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Virtual Desktop &amp; GeForce Settings</h2>
+            <p class="section-subtitle">
+              The key companion overrides outside <code>VPinballX.ini</code> that impact VR latency, sharpness, and frame pacing.
+            </p>
+          </div>
+        </div>
+
+        <div class="dual-grid">
+          <div class="card kv-card">
+            <div class="kv-card-header">
+              <div class="kv-icon kv-icon-vd" aria-hidden="true">VD</div>
+              <div>
+                <h3>Virtual Desktop</h3>
+                <p>Streamer &amp; Quest streaming settings</p>
+              </div>
+            </div>
+            <dl class="kv-list" id="vdList"></dl>
+          </div>
+
+          <div class="card kv-card">
+            <div class="kv-card-header">
+              <div class="kv-icon kv-icon-nv" aria-hidden="true">NV</div>
+              <div>
+                <h3>GeForce Control Panel</h3>
+                <p>Per-app overrides for VPX</p>
+              </div>
+            </div>
+            <dl class="kv-list" id="geforceList"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated PinOne Plunger & Nudge Section -->
+    <section class="section hidden" id="pinone">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="badge-row">
+              <span class="pill pill-mode">Optional · Controller Reference</span>
+              <span class="pill pill-subtle" id="pinoneControllerBadge">PinOne V2</span>
+            </div>
+            <h2 class="section-title">PinOne Plunger &amp; Nudge</h2>
+            <p class="section-subtitle">
+              Kept separate from the performance diff and never overwritten by <strong>Download Merged INI</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="pinone-note" id="pinoneNotes"></div>
+
+        <div class="dual-grid">
+          <div class="card kv-card">
+            <div class="kv-card-header">
+              <div class="kv-icon kv-icon-pl" aria-hidden="true">PL</div>
+              <div>
+                <h3>Plunger (Analog Axis)</h3>
+                <p>Position axis &amp; legacy fallback</p>
+              </div>
+            </div>
+            <dl class="kv-list" id="pinonePlungerList"></dl>
+          </div>
+
+          <div class="card kv-card">
+            <div class="kv-card-header">
+              <div class="kv-icon kv-icon-nd" aria-hidden="true">ND</div>
+              <div>
+                <h3>Nudging (Accelerometer)</h3>
+                <p>X/Y axes, strength &amp; tilt tuning</p>
+              </div>
+            </div>
+            <dl class="kv-list" id="pinoneNudgeList"></dl>
+          </div>
+        </div>
+
+        <div class="card user-pinone-card hidden" id="userPinoneCard">
+          <div class="user-pinone-header">
+            <h3>Your Dropped INI — Detected Plunger &amp; Nudge</h3>
+            <span class="pill pill-subtle" id="userPinoneFile"></span>
+          </div>
+          <dl class="kv-list" id="userPinoneList"></dl>
+        </div>
+
+        <div class="code-card hidden" id="pinoneSnippetCard">
+          <div class="code-card-header">
+            <span>VPX 10.9 <code>[Input]</code> Reference Snippet</span>
+            <button type="button" class="btn btn-glass btn-sm" id="copyPinoneSnippetBtn">Copy Snippet</button>
+          </div>
+          <pre><code id="pinoneSnippetCode"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section section-muted" id="how-it-works">
+      <div class="container">
+        <h2 class="section-title">How Sharing Works</h2>
+        <div class="steps-grid">
+          <div class="card step-card">
+            <span class="step-num">01</span>
+            <h3>Drop Your INI Locally</h3>
+            <p>
+              Your <code>.play.ini</code> or sparse override <code>.ini</code> is parsed right in the browser.
+              Keybindings, paths, recent tables, and room offsets are stripped out immediately.
+            </p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">02</span>
+            <h3>Add Hardware &amp; Overrides</h3>
+            <p>
+              Tag your CPU, GPU, headset, and target FPS alongside your Virtual Desktop and GeForce settings
+              so other players know what rig your tuning was built for.
+            </p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">03</span>
+            <h3>Share a Link or Submit</h3>
+            <p>
+              Copy a compressed <code>#p=</code> link to paste anywhere (zero account needed), or open a
+              pre-filled GitHub Issue to add your profile to the community dropdown.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">vpxtune</span>
+      <span class="footer-note">Static GitHub Pages tool for VPX 10.9 VR performance tuning. All INI parsing happens locally.</span>
+    </div>
+  </footer>
+
+  <!-- Share Your Config Modal -->
+  <div class="modal-backdrop hidden" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="shareModalTitle">Share Your VPX 10.9 Config</h2>
+          <p>Generate an instant share link or submit your profile to the community directory.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeShareModalBtn" aria-label="Close modal">×</button>
+      </div>
+
+      <div class="modal-body">
+        <input type="file" id="shareIniInput" accept=".ini,.json,.nip,.xml,.txt" multiple hidden />
+        <div class="modal-drop" id="modalDropzone">
+          <div class="modal-drop-info">
+            <strong id="shareIniStatus">Attach .ini, StreamerSettings.json, or .nip file(s)</strong>
+            <span>Auto-fills VPX performance keys, Virtual Desktop (headset/codec/runtime), and GeForce overrides. Personal data is ignored.</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="shareIniBrowseBtn">Choose Files</button>
+        </div>
+
+        <details class="form-details ps-helper-details" id="psCollectorDetails">
+          <summary>Auto-Detect PC, Virtual Desktop &amp; GeForce (Optional PowerShell)</summary>
+          <div class="form-details-body">
+            <p class="ps-helper-note">
+              Run a read-only PowerShell snippet locally to copy your CPU, GPU, VRAM, RAM, Driver, and Virtual Desktop Streamer settings as clean JSON.
+            </p>
+            <div class="ps-helper-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="copyPsScriptBtn">Copy PowerShell Script</button>
+              <button type="button" class="btn btn-primary btn-sm" id="pasteSpecsBtn">Paste Detected JSON</button>
+            </div>
+            <div class="paste-specs-box hidden" id="pasteSpecsBox">
+              <textarea id="pasteSpecsArea" rows="4" placeholder="Paste the JSON copied by PowerShell here…"></textarea>
+              <div class="ps-helper-actions">
+                <button type="button" class="btn btn-dark btn-sm" id="applyPastedSpecsBtn">Apply JSON</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fAuthor">Your Name / Handle</label>
+            <input id="fAuthor" type="text" placeholder="e.g. Alex" />
+          </div>
+          <div class="form-group">
+            <label for="fMode">Play Mode</label>
+            <select id="fMode">
+              <option value="VR">VR</option>
+              <option value="Cabinet">Cabinet</option>
+              <option value="Desktop">Desktop</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fGpu">Graphics Card (GPU)</label>
+            <input id="fGpu" type="text" placeholder="e.g. NVIDIA GeForce RTX 4070 Ti" />
+          </div>
+          <div class="form-group">
+            <label for="fCpu">Processor (CPU)</label>
+            <input id="fCpu" type="text" placeholder="e.g. AMD Ryzen 7 7800X3D" />
+          </div>
+          <div class="form-group">
+            <label for="fRam">RAM</label>
+            <input id="fRam" type="text" list="dlRam" placeholder="e.g. 32 GB" />
+          </div>
+          <div class="form-group">
+            <label for="fHeadset">Headset / Display</label>
+            <input id="fHeadset" type="text" list="dlHeadset" placeholder="e.g. Meta Quest 3 (USB cable)" />
+          </div>
+          <div class="form-group">
+            <label for="fTargetFps">Target FPS</label>
+            <input id="fTargetFps" type="number" min="30" max="240" value="120" />
+          </div>
+          <div class="form-group">
+            <label for="fVpxVersion">VPX Version</label>
+            <input id="fVpxVersion" type="text" value="10.9" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fNotes">Short Notes</label>
+          <textarea id="fNotes" rows="2" placeholder="What tables or performance goals is this tuned for?"></textarea>
+        </div>
+
+        <h3 class="form-section-title">Virtual Desktop Settings</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fVdConnection">Connection</label>
+            <input id="fVdConnection" type="text" list="dlVdConnection" placeholder="e.g. USB Cable / Wi-Fi 6E" />
+          </div>
+          <div class="form-group">
+            <label for="fVdRuntime">OpenXR Runtime</label>
+            <input id="fVdRuntime" type="text" list="dlVdRuntime" placeholder="e.g. VDXR" />
+          </div>
+          <div class="form-group">
+            <label for="fVdCodec">Codec</label>
+            <input id="fVdCodec" type="text" list="dlVdCodec" placeholder="e.g. H.264+ / AV1 10-bit" />
+          </div>
+          <div class="form-group">
+            <label for="fVdQuality">VR Graphics Quality</label>
+            <input id="fVdQuality" type="text" list="dlVdQuality" placeholder="e.g. High / Ultra / Godlike" />
+          </div>
+          <div class="form-group">
+            <label for="fVdFrameRate">VR Frame Rate</label>
+            <input id="fVdFrameRate" type="text" list="dlVdFrameRate" placeholder="e.g. 90 Hz / 120 Hz" />
+          </div>
+          <div class="form-group">
+            <label for="fVdBitrate">VR Bitrate</label>
+            <input id="fVdBitrate" type="text" list="dlVdBitrate" placeholder="e.g. 400 Mbps" />
+          </div>
+          <div class="form-group">
+            <label for="fVdSsw">SSW (Spacewarp)</label>
+            <input id="fVdSsw" type="text" list="dlVdSsw" placeholder="e.g. Disabled / Automatic" />
+          </div>
+          <div class="form-group">
+            <label for="fVdBuffering">Video Buffering</label>
+            <input id="fVdBuffering" type="text" list="dlVdBuffering" placeholder="e.g. On / Off" />
+          </div>
+          <div class="form-group">
+            <label for="fVdStreamer">Streamer Version</label>
+            <input id="fVdStreamer" type="text" placeholder="e.g. 1.34.25" />
+          </div>
+        </div>
+
+        <h3 class="form-section-title">GeForce Control Panel Overrides</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fNvDriver">Driver Version</label>
+            <input id="fNvDriver" type="text" placeholder="e.g. 610.88" />
+          </div>
+          <div class="form-group">
+            <label for="fNvApp">Target EXE Profile</label>
+            <input id="fNvApp" type="text" list="dlNvApp" placeholder="e.g. VPinballX_BGFX64.exe" />
+          </div>
+          <div class="form-group">
+            <label for="fNvPower">Power Management</label>
+            <input id="fNvPower" type="text" list="dlNvPower" placeholder="e.g. Prefer maximum performance" />
+          </div>
+          <div class="form-group">
+            <label for="fNvVsync">Vertical Sync</label>
+            <input id="fNvVsync" type="text" list="dlNvVsync" placeholder="e.g. Off" />
+          </div>
+          <div class="form-group">
+            <label for="fNvLatency">Low Latency / Pre-Rendered Frames</label>
+            <input id="fNvLatency" type="text" list="dlNvLatency" placeholder="e.g. On (1)" />
+          </div>
+          <div class="form-group">
+            <label for="fNvAniso">Anisotropic Filtering</label>
+            <input id="fNvAniso" type="text" list="dlNvAniso" placeholder="e.g. 16x" />
+          </div>
+          <div class="form-group">
+            <label for="fNvMaxFps">Max Frame Rate</label>
+            <input id="fNvMaxFps" type="text" list="dlNvMaxFps" placeholder="e.g. Off" />
+          </div>
+          <div class="form-group">
+            <label for="fNvLod">Negative LOD Bias</label>
+            <input id="fNvLod" type="text" list="dlNvLod" placeholder="e.g. Clamp" />
+          </div>
+        </div>
+
+        <details class="form-details">
+          <summary>PinOne Plunger &amp; Nudge (Optional)</summary>
+          <div class="form-details-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fPinoneController">Controller</label>
+                <input id="fPinoneController" type="text" placeholder="e.g. PinOne V2 (SDL Joystick)" />
+              </div>
+              <div class="form-group">
+                <label for="fPinonePlunger">Plunger Mapping / Axis</label>
+                <input id="fPinonePlunger" type="text" placeholder="e.g. Axis #2 (514) · Mode P · Deadzone 0 · Max 1 · Gain 1" />
+              </div>
+              <div class="form-group">
+                <label for="fPinoneNudgeType">Nudge Type</label>
+                <input id="fPinoneNudgeType" type="text" placeholder="e.g. 1 (Accelerometer)" />
+              </div>
+              <div class="form-group">
+                <label for="fPinoneNudgeStrength">Nudge Strength</label>
+                <input id="fPinoneNudgeStrength" type="text" placeholder="e.g. 1.0" />
+              </div>
+              <div class="form-group">
+                <label for="fPinoneAccX">AccX Axis</label>
+                <input id="fPinoneAccX" type="text" placeholder="e.g. Axis #0 (512) · Mode A · Max 19.6133" />
+              </div>
+              <div class="form-group">
+                <label for="fPinoneAccY">AccY Axis</label>
+                <input id="fPinoneAccY" type="text" placeholder="e.g. Axis #1 (513) · Mode A · Max 19.6133" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="fPinoneNotes">Plunger / Nudge Notes</label>
+              <textarea id="fPinoneNotes" rows="2" placeholder="Any tips for calibration or deadzone tuning?"></textarea>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="downloadJsonBtn">Download JSON</button>
+        <button type="button" class="btn btn-dark" id="submitIssueBtn">Submit to Directory</button>
+        <button type="button" class="btn btn-primary" id="copyShareUrlBtn">Copy Shareable Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preset Datalists for Quick Selection -->
+  <datalist id="dlRam">
+    <option value="16 GB"></option>
+    <option value="32 GB"></option>
+    <option value="64 GB"></option>
+  </datalist>
+  <datalist id="dlHeadset">
+    <option value="Meta Quest 3 (USB cable)"></option>
+    <option value="Meta Quest 3 (Wi-Fi 6E)"></option>
+    <option value="Meta Quest 2"></option>
+    <option value="Valve Index"></option>
+    <option value="Bigscreen Beyond"></option>
+    <option value="Pimax Crystal"></option>
+    <option value="PlayStation VR2"></option>
+  </datalist>
+  <datalist id="dlVdConnection">
+    <option value="USB Cable (wired)"></option>
+    <option value="Wi-Fi 6E (Dedicated Router)"></option>
+    <option value="Wi-Fi 6"></option>
+    <option value="Ethernet via USB-C"></option>
+  </datalist>
+  <datalist id="dlVdRuntime">
+    <option value="VDXR"></option>
+    <option value="SteamVR"></option>
+    <option value="Automatic"></option>
+  </datalist>
+  <datalist id="dlVdCodec">
+    <option value="H.264+"></option>
+    <option value="AV1 10-bit"></option>
+    <option value="HEVC 10-bit"></option>
+    <option value="H.264"></option>
+  </datalist>
+  <datalist id="dlVdQuality">
+    <option value="Potato"></option>
+    <option value="Low"></option>
+    <option value="Medium"></option>
+    <option value="High"></option>
+    <option value="Ultra"></option>
+    <option value="Godlike"></option>
+  </datalist>
+  <datalist id="dlVdFrameRate">
+    <option value="72 Hz"></option>
+    <option value="80 Hz"></option>
+    <option value="90 Hz"></option>
+    <option value="120 Hz"></option>
+  </datalist>
+  <datalist id="dlVdBitrate">
+    <option value="150 Mbps"></option>
+    <option value="200 Mbps"></option>
+    <option value="300 Mbps"></option>
+    <option value="400 Mbps"></option>
+    <option value="500 Mbps"></option>
+  </datalist>
+  <datalist id="dlVdSsw">
+    <option value="Disabled"></option>
+    <option value="Automatic"></option>
+    <option value="Always Enabled"></option>
+  </datalist>
+  <datalist id="dlVdBuffering">
+    <option value="Off"></option>
+    <option value="On"></option>
+  </datalist>
+  <datalist id="dlNvApp">
+    <option value="VPinballX_BGFX64.exe"></option>
+    <option value="VPinballX_GL64.exe"></option>
+    <option value="VPinballX64.exe"></option>
+    <option value="Global"></option>
+  </datalist>
+  <datalist id="dlNvPower">
+    <option value="Prefer maximum performance"></option>
+    <option value="Normal"></option>
+  </datalist>
+  <datalist id="dlNvVsync">
+    <option value="Off"></option>
+    <option value="On"></option>
+    <option value="Use the 3D application setting"></option>
+    <option value="Fast"></option>
+  </datalist>
+  <datalist id="dlNvLatency">
+    <option value="On (Max Pre-Rendered Frames: 1)"></option>
+    <option value="Ultra"></option>
+    <option value="Off"></option>
+  </datalist>
+  <datalist id="dlNvAniso">
+    <option value="16x"></option>
+    <option value="8x"></option>
+    <option value="4x"></option>
+    <option value="Application-controlled"></option>
+    <option value="Off"></option>
+  </datalist>
+  <datalist id="dlNvMaxFps">
+    <option value="Off"></option>
+    <option value="90 FPS"></option>
+    <option value="120 FPS"></option>
+  </datalist>
+  <datalist id="dlNvLod">
+    <option value="Clamp"></option>
+    <option value="Allow"></option>
+  </datalist>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/vpx-schema.js"></script>
+  <script src="js/ini-parser.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/spec-importers.js"></script>
+  <script src="js/default-profile.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
