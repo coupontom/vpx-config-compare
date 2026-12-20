@@ -1,8 +1,8 @@
 (function (ns) {
   ns.DEFAULT_PROFILE = {
-    "id": "aron-rtx5060-120fps-vr",
-    "name": "Aron — RTX 5060 · 120 FPS VR",
-    "author": "Aron",
+    "id": "wicheese-rtx5060-120fps-vr",
+    "name": "wicheese — RTX 5060 · 120 FPS VR",
+    "author": "wicheese",
     "updated": "2026-12-19",
     "mode": "VR",
     "vpxVersion": "10.9 (rev 10907328)",

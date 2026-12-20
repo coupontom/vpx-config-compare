@@ -1,0 +1,15 @@
+{
+  "defaultProfileId": "wicheese-rtx5060-120fps-vr",
+  "profiles": [
+    {
+      "id": "wicheese-rtx5060-120fps-vr",
+      "name": "wicheese — RTX 5060 · 120 FPS VR",
+      "author": "wicheese",
+      "mode": "VR",
+      "targetFps": 120,
+      "gpu": "NVIDIA GeForce RTX 5060 (8 GB)",
+      "headset": "Meta Quest 3 (USB cable)",
+      "file": "profiles/wicheese-rtx5060-120fps-vr.json"
+    }
+  ]
+}

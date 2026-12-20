@@ -10,6 +10,11 @@ const {
   buildGitHubIssueUrl,
   decodeProfileFromHash,
   encodeProfileToHash,
+  detectWebGLGpu,
+  parseVirtualDesktopSettings,
+  parseNvidiaNipXml,
+  parseCollectorJson,
+  POWERSHELL_COLLECTOR_SCRIPT,
   DEFAULT_PROFILE
 } = ns;
 
@@ -121,9 +126,15 @@ const els = {
   // Share modal
   shareModal: document.getElementById('shareModal'),
   closeShareModalBtn: document.getElementById('closeShareModalBtn'),
+  modalDropzone: document.getElementById('modalDropzone'),
   shareIniInput: document.getElementById('shareIniInput'),
   shareIniBrowseBtn: document.getElementById('shareIniBrowseBtn'),
   shareIniStatus: document.getElementById('shareIniStatus'),
+  copyPsScriptBtn: document.getElementById('copyPsScriptBtn'),
+  pasteSpecsBtn: document.getElementById('pasteSpecsBtn'),
+  pasteSpecsBox: document.getElementById('pasteSpecsBox'),
+  pasteSpecsArea: document.getElementById('pasteSpecsArea'),
+  applyPastedSpecsBtn: document.getElementById('applyPastedSpecsBtn'),
   downloadJsonBtn: document.getElementById('downloadJsonBtn'),
   submitIssueBtn: document.getElementById('submitIssueBtn'),
   copyShareUrlBtn: document.getElementById('copyShareUrlBtn'),
@@ -613,7 +624,105 @@ function prefillPinoneForm(parsedPinone) {
   }
 }
 
+function applyImportedSpecs(specs) {
+  if (!specs || typeof specs !== 'object') return 0;
+  let count = 0;
+  const setVal = (id, val) => {
+    if (val === undefined || val === null || String(val).trim() === '') return;
+    const el = document.getElementById(id);
+    if (el) {
+      el.value = String(val).trim();
+      count += 1;
+    }
+  };
+
+  if (specs.hardware) {
+    setVal('fCpu', specs.hardware.cpu);
+    setVal('fGpu', specs.hardware.gpu);
+    setVal('fRam', specs.hardware.ram);
+    setVal('fHeadset', specs.hardware.headset);
+  }
+  if (specs.virtualDesktop) {
+    setVal('fVdConnection', specs.virtualDesktop.connection);
+    setVal('fVdStreamer', specs.virtualDesktop.streamerVersion);
+    setVal('fVdRuntime', specs.virtualDesktop.openXrRuntime);
+    setVal('fVdCodec', specs.virtualDesktop.codec);
+    setVal('fVdFrameRate', specs.virtualDesktop.vrFrameRate);
+    setVal('fVdQuality', specs.virtualDesktop.vrGraphicsQuality);
+    setVal('fVdBitrate', specs.virtualDesktop.vrBitrate);
+    setVal('fVdSsw', specs.virtualDesktop.ssw);
+    setVal('fVdBuffering', specs.virtualDesktop.videoBuffering);
+  }
+  if (specs.geforce) {
+    setVal('fNvDriver', specs.geforce.driverVersion);
+    setVal('fNvApp', specs.geforce.profileApp);
+    setVal('fNvPower', specs.geforce.powerManagement);
+    setVal('fNvVsync', specs.geforce.verticalSync);
+    setVal('fNvLatency', specs.geforce.lowLatencyMode);
+    setVal('fNvAniso', specs.geforce.anisotropicFiltering);
+    setVal('fNvLod', specs.geforce.negativeLodBias);
+    setVal('fNvMaxFps', specs.geforce.maxFrameRate);
+  }
+  return count;
+}
+
+async function handleShareModalFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (files.length === 0) return;
+
+  const summary = [];
+  for (const file of files) {
+    const ext = file.name.toLowerCase().split('.').pop();
+    const text = await file.text();
+
+    if (ext === 'ini' || ext === 'txt') {
+      state.shareModalIniParsed = parseVpxIni(text, file.name);
+      summary.push(`${file.name} (${state.shareModalIniParsed.presentCount}/${state.shareModalIniParsed.totalKeys} keys)`);
+      if (state.shareModalIniParsed.vpxBuild) {
+        document.getElementById('fVpxVersion').value = `10.9 (rev ${state.shareModalIniParsed.vpxBuild})`;
+      }
+      prefillPinoneForm(state.shareModalIniParsed.pinone);
+    } else if (ext === 'json') {
+      const vd = parseVirtualDesktopSettings(text);
+      if (vd) {
+        const n = applyImportedSpecs(vd);
+        summary.push(`${file.name} (VD: ${n} fields)`);
+      } else {
+        const col = parseCollectorJson(text);
+        if (col) {
+          const n = applyImportedSpecs(col);
+          summary.push(`${file.name} (${n} fields)`);
+        } else {
+          showToast(`Could not recognize fields in ${file.name}.`);
+        }
+      }
+    } else if (ext === 'nip' || ext === 'xml') {
+      const nip = parseNvidiaNipXml(text);
+      if (nip) {
+        const n = applyImportedSpecs(nip);
+        summary.push(`${file.name} (GeForce: ${n} fields)`);
+      } else {
+        showToast(`Could not find GeForce overrides in ${file.name}.`);
+      }
+    }
+  }
+
+  if (summary.length > 0) {
+    els.shareIniStatus.textContent = `Loaded ${summary.join(' · ')}`;
+    showToast(`Imported ${summary.length} file(s).`);
+  }
+}
+
 function openShareModal() {
+  // Pre-fill GPU via WebGL if empty
+  const gpuInput = document.getElementById('fGpu');
+  if (gpuInput && !gpuInput.value.trim() && typeof detectWebGLGpu === 'function') {
+    const detected = detectWebGLGpu();
+    if (detected) {
+      gpuInput.value = detected;
+    }
+  }
+
   // Pre-fill from already-dropped INI if user has one
   if (state.userIniParsed && !state.shareModalIniParsed) {
     state.shareModalIniParsed = state.userIniParsed;
@@ -724,16 +833,69 @@ function wireShareModal() {
 
   els.shareIniBrowseBtn.addEventListener('click', () => els.shareIniInput.click());
   els.shareIniInput.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const text = await file.text();
-    state.shareModalIniParsed = parseVpxIni(text, file.name);
-    els.shareIniStatus.textContent = `Loaded ${file.name} (${state.shareModalIniParsed.presentCount}/${state.shareModalIniParsed.totalKeys} keys)`;
-    if (state.shareModalIniParsed.vpxBuild) {
-      document.getElementById('fVpxVersion').value = `10.9 (rev ${state.shareModalIniParsed.vpxBuild})`;
-    }
-    prefillPinoneForm(state.shareModalIniParsed.pinone);
+    await handleShareModalFiles(e.target.files);
     els.shareIniInput.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach((evt) => {
+    els.modalDropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      els.modalDropzone.classList.add('drag-over');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach((evt) => {
+    els.modalDropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      els.modalDropzone.classList.remove('drag-over');
+    });
+  });
+
+  els.modalDropzone.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    await handleShareModalFiles(e.dataTransfer?.files);
+  });
+
+  els.copyPsScriptBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(POWERSHELL_COLLECTOR_SCRIPT);
+      showToast('PowerShell script copied! Run it in PowerShell, then click Paste Detected JSON.');
+    } catch {
+      window.prompt('Copy this PowerShell script:', POWERSHELL_COLLECTOR_SCRIPT);
+    }
+  });
+
+  els.pasteSpecsBtn.addEventListener('click', async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const parsed = parseCollectorJson(text) || parseVirtualDesktopSettings(text);
+      if (parsed) {
+        const count = applyImportedSpecs(parsed);
+        showToast(`Applied ${count} detected field(s) from clipboard!`);
+        els.pasteSpecsBox.classList.add('hidden');
+        return;
+      }
+    } catch {
+      // Clipboard read blocked — fall back to manual paste box
+    }
+    els.pasteSpecsBox.classList.remove('hidden');
+    els.pasteSpecsArea.focus();
+  });
+
+  els.applyPastedSpecsBtn.addEventListener('click', () => {
+    const text = els.pasteSpecsArea.value.trim();
+    const parsed = parseCollectorJson(text) || parseVirtualDesktopSettings(text);
+    if (!parsed) {
+      showToast('Could not parse JSON — make sure you copied the full PowerShell output.');
+      return;
+    }
+    const count = applyImportedSpecs(parsed);
+    showToast(`Applied ${count} detected field(s)!`);
+    els.pasteSpecsArea.value = '';
+    els.pasteSpecsBox.classList.add('hidden');
   });
 
   els.copyShareUrlBtn.addEventListener('click', async () => {
